@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<InstructionData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DateTime>133678279507425453</DateTime>
+  <GameVersion>0.2.5116.23239</GameVersion>
+  <Title>Fuel Mixer Perfect 2024</Title>
+  <Description>IC Housing​</Description>
+  <Author>Nephyst</Author>
+  <WorkshopFileHandle>0</WorkshopFileHandle>
+  <Instructions>## PRECISE GAS MIXING by isyiaco
+## Target: gas ratio in mix
+## Formula:
+## Y = ( T1*X ) / ( T1*X + T2*(1-X) )
+define Anal HASH("StructurePipeAnalysizer")
+define Mixer HASH("StructureGasMixer")
+define Memory HASH("StructureLogicMemory")
+
+alias fuelPressure r15
+alias volPressure r14
+alias oxyPressure r13
+alias volTemp r12 # T1 in formula, Kelvin
+alias oxyTemp r11 # T2 in formula, Kelvin
+alias desired r10    # X in formula, 0..1
+alias calculated r9 # Y in formula, 0..1
+alias temp1 r8
+alias temp2 r7
+
+move desired 0.66666
+
+##
+start:
+sleep 2
+sbn Mixer HASH("Fuel Mixer") On 0
+lbn fuelPressure Anal HASH("Fuel Anal") Pressure Average
+bgt fuelPressure 2000 start
+lbn volPressure Anal HASH("Vol Anal") Pressure Average
+blt volPressure 10 start
+lbn oxyPressure Anal HASH("O2 Anal") Pressure Average
+blt oxyPressure 10 start
+
+##
+main:
+lbn volTemp Anal HASH("Vol Anal") Temperature Average
+lbn oxyTemp Anal HASH("O2 Anal") Temperature Average
+
+## calculation start
+mul temp1 volTemp desired
+sub temp2 1 desired
+mul temp2 oxyTemp temp2
+add temp2 temp1 temp2
+div calculated temp1 temp2
+s db Setting calculated
+## calculation end
+mul calculated 100 calculated
+sbn Mixer HASH("Fuel Mixer") Setting calculated
+sbn Mixer HASH("Fuel Mixer") On 1
+j start</Instructions>
+</InstructionData>

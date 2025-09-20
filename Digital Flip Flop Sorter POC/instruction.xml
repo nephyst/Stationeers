@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<InstructionData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DateTime>133653254769850880</DateTime>
+  <GameVersion>0.2.5064.23017</GameVersion>
+  <Title>Digital Flip Flop Sorter POC</Title>
+  <Description>​</Description>
+  <Author>Nephyst</Author>
+  <WorkshopFileHandle>0</WorkshopFileHandle>
+  <Instructions>define LeftFlipper HASH("StructureChuteDigitalFlipFlopSplitterLeft")
+
+alias name r15
+alias return r14
+alias item r13
+alias sorted r12
+
+alias occupied r9
+alias hash r8
+alias class r7
+
+start:
+sb LeftFlipper Setting 0
+sb LeftFlipper SettingOutput 0
+sb LeftFlipper Mode 0
+sb LeftFlipper On 0
+move sp 0
+yield
+move name HASH("Flipper 0")
+push -1
+push -2
+push HASH("ItemScrewdriver")
+jal doFlipper
+move name HASH("Flipper 1")
+push 10
+push 19
+jal doFlipper
+move name HASH("Flipper 2")
+push HASH("ItemCableCoil")
+jal doFlipper
+j start
+
+doFlipper:
+lbns occupied LeftFlipper name 0 Occupied Maximum
+beqz occupied ra
+move sorted 1
+doFlipperStack:
+pop item
+lbns hash LeftFlipper name 0 OccupantHash Maximum
+beq item hash flipIt
+lbns class LeftFlipper name 0 Class Maximum
+beq class item flipIt
+s db Setting sp
+beqz sp dontFlipIt
+j doFlipperStack
+
+dontFlipIt:
+move sorted 0
+flipIt:
+sbn LeftFlipper name Mode sorted
+sbn LeftFlipper name On 1
+j ra</Instructions>
+</InstructionData>

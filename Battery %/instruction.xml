@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<InstructionData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DateTime>133512396403344209</DateTime>
+  <GameVersion>0.2.4726.21691</GameVersion>
+  <Title>Battery %</Title>
+  <Description>​</Description>
+  <Author>Unknown</Author>
+  <WorkshopFileHandle>0</WorkshopFileHandle>
+  <Instructions>define BatteryLarge HASH("StructureBatteryLarge")
+
+alias percent r15
+
+start:
+yield
+lb percent BatteryLarge Ratio 0
+mul percent percent 100
+s db Setting percent
+j start</Instructions>
+</InstructionData>

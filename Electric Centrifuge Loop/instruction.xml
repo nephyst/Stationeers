@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<InstructionData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DateTime>133511556918865517</DateTime>
+  <GameVersion>0.2.4726.21691</GameVersion>
+  <Title>Electric Centrifuge Loop</Title>
+  <Description>​</Description>
+  <Author>Nephyst</Author>
+  <WorkshopFileHandle>0</WorkshopFileHandle>
+  <Instructions>alias FALSE r0
+move r0 0
+alias TRUE r1
+alias MinReagents r2
+move r2 1
+alias MaxReagents r3
+move r3 400
+alias vReagents r4
+
+main:
+yield
+alias current d0
+jal CheckCentrifuge
+alias current d1
+jal CheckCentrifuge
+alias current d2
+jal CheckCentrifuge
+alias current d3
+jal CheckCentrifuge
+alias current d4
+jal CheckCentrifuge
+alias current d5
+jal CheckCentrifuge
+j main
+
+CheckCentrifuge:
+l vReagents current Reagents
+bge vReagents MaxReagents stop #stop when full
+blt vReagents MinReagents start #start when empty
+j ra
+
+start:
+s current Open FALSE
+s current On TRUE
+j ra
+
+stop:
+s current On FALSE
+s current Open TRUE
+j ra</Instructions>
+</InstructionData>

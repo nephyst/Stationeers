@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<InstructionData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DateTime>133642788022531988</DateTime>
+  <GameVersion>0.2.5025.22811</GameVersion>
+  <Title>Power Display</Title>
+  <Description>​</Description>
+  <Author>Nephyst</Author>
+  <WorkshopFileHandle>0</WorkshopFileHandle>
+  <Instructions>define StationBattery HASH("StructureBatteryLarge")
+define CableAnal HASH("StructureCableAnalysizer")
+define DisplaySmall HASH("StructureConsoleLED5")
+define DisplayMedium HASH("StructureConsoleLED1x2")
+define DisplayLarge HASH("StructureConsoleLED1x3")
+define DisplayMonitor HASH("StructureConsoleMonitor")
+define WeatherStation HASH("StructureWeatherStation")
+define FlashingLight HASH("StructureFlashingLight")
+define Speaker HASH("StructureKlaxon")
+
+alias power r15
+alias powerMax r14
+alias powerPct r13
+alias supply r12
+alias demand r11
+alias delta r10
+alias stormMode r09
+alias stormTime r08
+alias lastAlert r07
+move lastAlert 0
+
+start:
+sleep 1
+lbn power StationBattery HASH("Station Battery (Large)") Charge Sum
+lbn powerMax StationBattery HASH("Station Battery (Large)") Maximum Sum
+lbn supply CableAnal HASH("Power Supply") PowerActual Sum
+lbn demand CableAnal HASH("Power Demand Industrial") PowerActual Sum
+div powerPct power powerMax
+mul powerPct powerPct 100
+div power power 1000
+sbn DisplaySmall HASH("Display Power Supply") Setting supply
+sbn DisplaySmall HASH("Display Power Demand") Setting demand
+sbn DisplayLarge HASH("Display Power Total") Setting power
+sbn DisplaySmall HASH("Display Power Pct") Setting powerPct
+sub delta supply demand
+s db Setting delta # graph reads this value
+lb stormMode WeatherStation Mode Maximum
+lb stormTime WeatherStation NextWeatherEventTime Maximum
+floor stormTime stormTime
+sbn DisplayLarge HASH("Display Storm Time") Setting stormTime
+beq stormMode 2 storm
+beq stormMode 1 incoming
+sb FlashingLight On 0
+j start
+
+incoming:
+sbn FlashingLight HASH("Light Storm Yellow") On 1
+sbn FlashingLight HASH("Light Storm Red") On 0
+beq lastAlert 1 start
+sbn Speaker HASH("Speaker Storm") Mode 18
+sbn Speaker HASH("Speaker Storm") On 1
+sleep 1
+sbn Speaker HASH("Speaker Storm") On 0
+move lastAlert 1
+j start
+storm:
+sbn FlashingLight HASH("Light Storm Yellow") On 0
+sbn FlashingLight HASH("Light Storm Red") On 1
+beq lastAlert 2 start
+sbn Speaker HASH("Speaker Storm") Mode 15
+sbn Speaker HASH("Speaker Storm") On 1
+sleep 1
+sbn Speaker HASH("Speaker Storm") On 0
+move lastAlert 2
+j start</Instructions>
+</InstructionData>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<InstructionData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DateTime>133527691403733321</DateTime>
+  <GameVersion>0.2.4767.21868</GameVersion>
+  <Title>Jinxy Displays</Title>
+  <Description>​</Description>
+  <Author>Unknown</Author>
+  <WorkshopFileHandle>0</WorkshopFileHandle>
+  <Instructions>define cAnal HASH("StructurePipeAnalysizer")
+define iHydrogen HASH("Hydrogen Analyzer")
+define iOxygen HASH("Oxygen Analyzer")
+define iFuelStorage HASH("Fuel Mix Analyzer")
+define iFuelJinxy HASH("Fuel Analyzer")
+define iFuelEngine HASH("Engine Analyzer")
+
+define cLed HASH("StructureConsoleLED5")
+define iHMoles HASH("Hydrogen Moles")
+define iHPrsr HASH("Hydrogen Pressure")
+define iOMoles HASH("Oxygen Moles")
+define iOPrsr HASH("Oxygen Pressure")
+define iFMoles HASH("Fuel Mix Moles")
+define iFPrsr HASH("Fuel Mix Pressure")
+define iPrsrBase HASH("Fuel Pressure (Storage)")
+define iPrsrJinxy HASH("Fuel Pressure (Jinxy)")
+define iPrsrEngine HASH("Fuel Pressure (Engine)")
+
+alias hMoles r15
+alias hPrsr r14
+alias oMoles r13
+alias oPrsr r12
+alias fMoles r11
+alias fPrsr r10
+alias jPrsr r09
+alias ePrsr r08
+
+start:
+yield
+sbn cLed iHMoles Setting hMoles
+sbn cLed iHPrsr Setting hPrsr
+sbn cLed iOMoles Setting oMoles
+sbn cLed iOPrsr Setting oPrsr
+sbn cLed iFMoles Setting fMoles
+sbn cLed iFPrsr Setting fPrsr
+sbn cLed iPrsrBase Setting fPrsr
+sbn cLed iPrsrJinxy Setting jPrsr
+sbn cLed iPrsrEngine Setting ePrsr
+jal loadData
+
+j start
+
+loadData:
+lbn hMoles cAnal iHydrogen TotalMoles 3
+lbn hPrsr cAnal iHydrogen Pressure 3
+lbn oMoles cAnal iOxygen TotalMoles 3
+lbn oPrsr cAnal iOxygen Pressure 3
+lbn fMoles cAnal iFuelStorage TotalMoles 3
+lbn fPrsr cAnal iFuelStorage Pressure 3
+lbn jPrsr cAnal iFuelJinxy Pressure 3
+lbn ePrsr cAnal iFuelEngine Pressure 3
+j ra</Instructions>
+</InstructionData>

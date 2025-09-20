@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<InstructionData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DateTime>133520789447111040</DateTime>
+  <GameVersion>0.2.4767.21868</GameVersion>
+  <Title>Ingot Display</Title>
+  <Description>​</Description>
+  <Author>Nephyst</Author>
+  <WorkshopFileHandle>0</WorkshopFileHandle>
+  <Instructions>define cDial HASH("StructureLogicDial")
+define iDialIngot HASH("Ingot Dial")
+define iDialBatch HASH("Batch Dial")
+define cButton HASH("StructureEmergencyButton")
+define iButton HASH("Ingot Button")
+define cLed HASH("StructureConsoleLED5")
+define iLed HASH("Batch Display")
+define iSteel HASH("Steel Display")
+alias batchCount r15
+alias ingot r14
+alias steelG r13
+start:
+yield
+move steelG 0
+lbn batchCount cDial iDialBatch Setting Maximum
+sbn cLed iLed Setting batchCount
+lbn ingot cDial iDialIngot Setting Maximum
+beqz ingot zero
+jr ingot
+j copper
+j gold
+j iron
+j lead
+j nickel
+j silicon
+j silver
+j fuel
+j constantan
+j electrum
+j invar
+j solder
+j steel
+j astroloy
+j hastelloy
+j inconel
+j stellite
+j waspaloy
+zero:
+s db Setting 0
+j end
+end:
+sbn cLed iSteel Setting steelG
+j start
+copper:
+s db Setting HASH("ItemCopperIngot")
+j end
+gold:
+s db Setting HASH("ItemGoldIngot")
+j end
+iron:
+s db Setting HASH("ItemIronIngot")
+j end
+lead:
+s db Setting HASH("ItemLeadIngot")
+j end
+nickel:
+s db Setting HASH("ItemNickelIngot")
+j end
+silicon:
+s db Setting HASH("ItemSiliconIngot")
+j end
+silver:
+s db Setting HASH("ItemSilverIngot")
+j end
+fuel:
+s db Setting HASH("ItemSolidFuel")
+j end
+constantan:
+s db Setting HASH("ItemConstantanIngot")
+j end
+electrum:
+s db Setting HASH("ItemElectrumIngot")
+j end
+invar:
+s db Setting HASH("ItemInvarIngot")
+j end
+solder:
+s db Setting HASH("ItemSolderIngot")
+j end
+steel:
+s db Setting HASH("ItemSteelIngot")
+j end
+astroloy:
+move steelG 100
+mul steelG steelG batchCount
+s db Setting HASH("ItemAstroloyIngot")
+j end
+hastelloy:
+s db Setting HASH("ItemHastelloyIngot")
+j end
+inconel:
+move steelG 50
+mul steelG steelG batchCount
+s db Setting HASH("ItemInconelIngot")
+j end
+stellite:
+s db Setting HASH("ItemStelliteIngot")
+j end
+waspaloy:
+s db Setting HASH("ItemWaspaloyIngot")
+j end</Instructions>
+</InstructionData>

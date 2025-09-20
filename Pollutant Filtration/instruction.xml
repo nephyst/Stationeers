@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<InstructionData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DateTime>133515610969521038</DateTime>
+  <GameVersion>0.2.4767.21868</GameVersion>
+  <Title>Pollutant Filtration</Title>
+  <Description>​</Description>
+  <Author>Nephyst</Author>
+  <WorkshopFileHandle>0</WorkshopFileHandle>
+  <Instructions>define PrsrLimit 40000
+
+define cGasSensor HASH("StructureGasSensor")
+define iGasSensor HASH("Base Gas Sensor")
+
+define cDial HASH("StructureLogicDial")
+define iBasePrsrMin HASH("Base Pressure Min")
+define iGasTarget HASH("Pollutant Target")
+
+define cAlertLight HASH("StructureFlashingLight")
+define iAlertLight HASH("Pollutant Alert")
+
+define cPipeAnal HASH("StructurePipeAnalysizer")
+define iFilteredAnal HASH("Pollutant Analyzer")
+define iResidualAnal HASH("Pollutant Residual Analyzer")
+define iInputAnal HASH("CO2 Residual Analyzer")
+
+define cFiltration HASH("StructureFiltration")
+define iFiltration HASH("Pollutant Filtration")
+
+define cRelease HASH("StructureDigitalValve")
+define iRelease HASH("Pollutant Release")
+
+define cActiveVent HASH("StructureActiveVent")
+define iActiveVent HASH("Pollutant Bypass")
+
+alias basePrsrMin r15
+alias basePrsr r14
+alias gasRatio r13
+alias targetGasRatio r12
+alias filteredPrsr r11
+alias residualPrsr r10
+
+sbn cFiltration iFiltration On 1
+sbn cFiltration iFiltration Mode 0
+
+start:
+jal loadData
+jal bypass
+jal filtration
+#jal release
+jal alert
+j start
+
+bypass:
+beqz gasRatio bypassOff
+sbn cActiveVent iActiveVent Mode 1
+sbn cActiveVent iActiveVent PressureInternal 30000
+sbn cActiveVent iActiveVent On 1
+j ra
+bypassOff:
+sbn cActiveVent iActiveVent On 0
+j ra
+
+filtration:
+bgt filteredPrsr PrsrLimit filtrationOff
+bgt residualPrsr PrsrLimit filtrationOff
+sbn cFiltration iFiltration Mode 1
+j ra
+filtrationOff:
+sbn cFiltration iFiltration Mode 0
+j ra
+
+release:
+bgt basePrsr basePrsrMin releaseOff
+bgt gasRatio targetGasRatio releaseOff
+sbn cRelease iRelease On 1
+j ra
+releaseOff:
+sbn cRelease iRelease On 0
+j ra
+
+alert:
+lbns r0 cFiltration iFiltration 0 Quantity 3
+beqz r0 alertOn
+lbns r0 cFiltration iFiltration 1 Quantity 3
+beqz r0  alertOn
+bgt filteredPrsr PrsrLimit alertOn
+bgt residualPrsr PrsrLimit alertOn
+sbn cAlertLight iAlertLight On 0
+j ra
+alertOn:
+sbn cAlertLight iAlertLight On 1
+j ra
+
+loadData:
+yield
+lbn basePrsrMin cDial iBasePrsrMin Setting 3
+lbn basePrsr cGasSensor iGasSensor Pressure 3
+lbn gasRatio cGasSensor iGasSensor RatioPollutant 3
+mul gasRatio gasRatio 100
+lbn targetGasRatio cDial iGasTarget Setting 3
+lbn filteredPrsr cPipeAnal iFilteredAnal Pressure 3
+lbn residualPrsr cPipeAnal iResidualAnal Pressure 3
+j ra</Instructions>
+</InstructionData>

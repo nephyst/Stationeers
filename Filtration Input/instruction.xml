@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<InstructionData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DateTime>133515469734707796</DateTime>
+  <GameVersion>0.2.4767.21868</GameVersion>
+  <Title>Filtration Input</Title>
+  <Description>​</Description>
+  <Author>Nephyst</Author>
+  <WorkshopFileHandle>0</WorkshopFileHandle>
+  <Instructions>define cGasSensor HASH("StructureGasSensor")
+define iGasSensor HASH("Base Gas Sensor")
+define cBaseMax HASH("StructureLogicDial")
+define iBaseMax HASH("Base Pressure Max")
+define cLed HASH("StructureConsoleLED5")
+define iLed HASH("Base Pressure")
+
+alias PipeAnalyzer d0
+alias Vent d1
+
+alias pipeMinPressure r11
+move pipeMinPressure 15000
+alias pipeMaxPressure r12
+move pipeMaxPressure 19500
+alias basePressure r13
+alias baseMaxPressure r14
+alias pipePressure r15
+
+start:
+jal updateSettings
+s Vent On 0
+bgt pipePressure pipeMaxPressure empty
+slt r0 pipePressure pipeMinPressure
+sgt r1 basePressure baseMaxPressure
+and r0 r0 r1
+bgtz r0 fill
+j start
+
+fill:
+jal updateSettings
+bgt pipePressure pipeMinPressure start
+blt basePressure baseMaxPressure start
+s Vent Mode 1
+s Vent On 1
+j fill
+
+empty:
+#disabled
+j start
+jal updateSettings
+blt pipePressure pipeMaxPressure start
+s Vent Mode 0
+s Vent On 1
+j empty
+
+updateSettings:
+yield
+lbn baseMaxPressure cBaseMax iBaseMax Setting 3
+lbn basePressure cGasSensor iGasSensor Pressure 0
+l pipePressure PipeAnalyzer Pressure
+sbn cLed iLed Setting basePressure
+j ra</Instructions>
+</InstructionData>

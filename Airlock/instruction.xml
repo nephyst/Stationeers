@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<InstructionData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DateTime>133515695818092281</DateTime>
+  <GameVersion>0.2.4767.21868</GameVersion>
+  <Title>Airlock</Title>
+  <Description>​</Description>
+  <Author>Nephyst</Author>
+  <WorkshopFileHandle>0</WorkshopFileHandle>
+  <Instructions>define cHangarDoor HASH("StructureAirlockGate")
+define cGlassDoor HASH("StructureGlassDoor")
+define cLight HASH("StructureFlashingLight")
+define cVent HASH("StructurePoweredVentLarge")
+define cGasSensor HASH("StructureLogicMirror")
+define iGasSensor HASH("Base Gas Sensor Mirror")
+
+alias GasSensor d1
+alias EntranceExternal d2
+alias EntranceInternal d3
+alias ExitInternal d4
+alias ExitExternal d5
+
+alias entranceExternal r15
+alias entranceInternal r14
+alias exitInternal r13
+alias exitExternal r12
+
+alias pressure r11
+alias basePressure r10
+
+alias requestFill r9
+alias requestEmpty r8
+
+sb cGlassDoor Lock 1
+
+start:
+yield
+jal loadData
+l entranceExternal EntranceExternal Setting #Empty
+l entranceInternal EntranceInternal Setting #Empty
+l exitInternal ExitInternal Setting #Fill
+l exitExternal ExitExternal Setting #Fill
+
+or requestEmpty entranceExternal entranceInternal
+or requestFill exitInternal exitExternal
+
+bnez requestEmpty empty
+bnez requestFill fill
+j start
+
+fill:
+jal loadData
+bgt pressure basePressure start
+sb cLight On 1
+sb cGlassDoor Open 0
+sb cHangarDoor Open 0
+sb cVent Mode 0
+sb cVent On 1
+loopFill:
+yield
+jal loadData
+blt pressure basePressure loopFill
+sb cVent On 0
+sb cGlassDoor Open 1
+sb cLight On 0
+sleep 5
+j start
+
+empty:
+jal loadData
+beqz pressure start
+sb cLight On 1
+sb cGlassDoor Open 0
+sb cHangarDoor Open 0
+sb cVent Mode 1
+sb cVent On 1
+loopEmpty:
+yield
+jal loadData
+bgtz pressure loopEmpty
+sleep 5
+sb cVent On 0
+sb cLight On 0
+sb cHangarDoor Open 1
+j start
+
+loadData:
+yield
+l pressure GasSensor Pressure
+lbn basePressure cGasSensor iGasSensor Pressure 3
+s db Setting basePressure
+j ra</Instructions>
+</InstructionData>

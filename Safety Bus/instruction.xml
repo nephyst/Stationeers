@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<InstructionData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DateTime>133678130650424174</DateTime>
+  <GameVersion>0.2.5116.23239</GameVersion>
+  <Title>Safety Bus</Title>
+  <Description>Keepin' your pipes pure since 2024​</Description>
+  <Author>Nephyst</Author>
+  <WorkshopFileHandle>0</WorkshopFileHandle>
+  <Instructions>define TurboPump HASH("StructureTurboVolumePump")
+define PipeAnal HASH("StructurePipeAnalysizer")
+
+define POLPump HASH("Pol Pump")
+define CO2Pump HASH("CO2 Pump")
+define NPump HASH("N Pump")
+define NOSPump HASH("NOS Pump")
+define O2Pump HASH("O2 Pump")
+define VOLPump HASH("Vol Pump")
+define InputPump HASH("Input Pump")
+define Anal HASH("Rocket Tank Anal")
+
+push POLPump
+push CO2Pump
+push NPump
+push NOSPump
+push O2Pump
+push VOLPump
+push InputPump
+
+alias POL r15
+alias CO2 r14
+alias N r13
+alias NOS r12
+alias O2 r11
+alias VOL r10
+alias PRSR r9
+alias PumpHash r8
+alias PumpMode r7
+alias TempPumpHash r6
+
+s db Setting 0
+sb TurboPump Lock 0
+unlockAll:
+sb TurboPump Lock 0
+sb TurboPump On 0
+s db Setting 0
+sleep 1
+start:
+yield
+lbn PRSR PipeAnal Anal Pressure Maximum
+beqz PRSR unlockAll
+lbn POL PipeAnal Anal RatioPollutant Maximum
+beq POL 1 pol
+lbn CO2 PipeAnal Anal RatioCarbonDioxide Maximum
+beq CO2 1 co2
+lbn N PipeAnal Anal RatioNitrogen Maximum
+beq N 1 n
+lbn NOS PipeAnal Anal RatioNitrousOxide Maximum
+beq NOS 1 nos
+lbn O2 PipeAnal Anal RatioOxygen Maximum
+beq O2 1 o2
+lbn VOL PipeAnal Anal RatioVolatiles Maximum
+beq VOL 1 vol
+j mixed
+
+lockToGas:
+move sp 8
+lockToGasLoop:
+sub sp sp 1
+beqz sp ra
+peek TempPumpHash
+beq TempPumpHash PumpHash unlockGas
+sbn TurboPump TempPumpHash Lock 1
+sbn TurboPump TempPumpHash On 0
+sbn TurboPump TempPumpHash Mode 0
+j lockToGasLoop
+unlockGas:
+sbn TurboPump PumpHash Lock 0
+j lockToGasLoop
+
+mixed:
+s db Setting HASH("ItemReagentMix")
+move PumpHash HASH("Input Pump")
+jal lockToGas
+sbn TurboPump PumpHash Mode 0
+sbn TurboPump PumpHash Setting 100
+sbn TurboPump PumpHash On 1
+j start
+pol:
+s db Setting HASH("ItemGasFilterPollutants")
+move PumpHash POLPump
+jal lockToGas
+j start
+co2:
+s db Setting HASH("ItemGasFilterCarbonDioxide")
+move PumpHash CO2Pump
+jal lockToGas
+j start
+n:
+s db Setting HASH("ItemGasFilterNitrogen")
+move PumpHash NPump
+jal lockToGas
+j start
+nos:
+s db Setting HASH("ItemGasFilterNitrousOxide")
+move PumpHash NOSPump
+jal lockToGas
+j start
+o2:
+s db Setting HASH("ItemGasFilterOxygen")
+move PumpHash O2Pump
+jal lockToGas
+j start
+vol:
+s db Setting HASH("ItemGasFilterVolatiles")
+move PumpHash VOLPump
+jal lockToGas
+j start</Instructions>
+</InstructionData>

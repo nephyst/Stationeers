@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<InstructionData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DateTime>133520779323415878</DateTime>
+  <GameVersion>0.2.4767.21868</GameVersion>
+  <Title>Ingot Ore Alert</Title>
+  <Description>​</Description>
+  <Author>Nephyst</Author>
+  <WorkshopFileHandle>0</WorkshopFileHandle>
+  <Instructions>define cDial HASH("StructureLogicDial")
+define cSilo HASH("StructureSDBSilo")
+define cLight HASH("StructureFlashingLight")
+alias batchCount r15
+alias ingot r14
+alias copperStacks r13
+alias goldStacks r12
+alias ironStacks r11
+alias leadStacks r10
+alias nickelStacks r9
+alias siliconStacks r8
+alias silverStacks r7
+alias coalStacks r6
+alias cobaltStacks r5
+alias two r4
+alias three r3
+start:
+yield
+lbn copperStacks cSilo HASH("Copper Silo") Quantity 3
+lbn goldStacks cSilo HASH("Gold Silo") Quantity 3
+lbn ironStacks cSilo HASH("Iron Silo") Quantity 3
+lbn leadStacks cSilo HASH("Lead Silo") Quantity 3
+lbn nickelStacks cSilo HASH("Nickel Silo") Quantity 3
+lbn siliconStacks cSilo HASH("Silicon Silo") Quantity 3
+lbn silverStacks cSilo HASH("Silver Silo") Quantity 3
+lbn coalStacks cSilo HASH("Coal Silo") Quantity 3
+lbn cobaltStacks cSilo HASH("Cobalt Silo") Quantity 3
+lbn batchCount cDial HASH("Batch Dial") Setting 3
+mul two batchCount 2
+mul three batchCount 3
+lbn ingot cDial HASH("Ingot Dial") Setting 3
+beqz ingot start
+jr ingot
+j copper
+j gold
+j iron
+j lead
+j nickel
+j silicon
+j silver
+j coal
+j constantan
+j electrum
+j invar
+j solder
+j steel
+j astroloy
+j hastelloy
+j inconel
+j stellite
+j waspaloy
+alert:
+sb cLight On 1
+j start
+dont:
+sb cLight On 0
+j start
+constantan:#copper|nickel
+blt nickelStacks batchCount alert
+copper:
+blt copperStacks batchCount alert
+j dont
+electrum:#gold|silver
+blt silverStacks batchCount alert
+gold:
+blt goldStacks batchCount alert
+j dont
+invar:#iron|nickel
+blt nickelStacks batchCount alert
+iron:
+blt ironStacks batchCount alert
+j dont
+solder:#iron|lead
+blt ironStacks batchCount alert
+lead:
+blt leadStacks batchCount alert
+j dont
+hastelloy:#2silver|nickel|cobalt
+blt  silverStacks two alert
+blt cobaltStacks batchCount alert
+nickel:
+blt nickelStacks batchCount alert
+j dont
+silicon:
+blt siliconStacks batchCount alert
+j dont
+stellite:#2silicon|cobalt|silver
+blt siliconStacks two alert
+blt cobaltStacks batchCount alert
+silver:
+blt silverStacks batchCount alert
+j dont
+steel:#3iron|coal
+blt ironStacks three alert
+coal:
+blt coalStacks batchCount alert
+j dont
+astroloy:#2steel|copper|cobalt
+blt copperStacks batchCount alert
+blt cobaltStacks batchCount alert
+j dont
+inconel:#2gold|nickel|steel
+blt goldStacks two alert
+blt nickelStacks batchCount alert
+j dont
+waspaloy:#2lead|nickel|silver
+blt leadStacks two alert
+blt nickelStacks batchCount alert
+blt silverStacks batchCount alert
+j dont</Instructions>
+</InstructionData>

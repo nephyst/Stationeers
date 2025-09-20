@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<InstructionData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DateTime>133527668480173494</DateTime>
+  <GameVersion>0.2.4767.21868</GameVersion>
+  <Title>Jinxy Umbilicals</Title>
+  <Description>​</Description>
+  <Author>Unknown</Author>
+  <WorkshopFileHandle>0</WorkshopFileHandle>
+  <Instructions>define cLever HASH("StructureLogicSwitch")
+define iPowerLever HASH("Power Connection")
+define iFuelLever HASH("Fuel Connection")
+define iFuelPumpLever HASH("Jinxy Fuel Pump")
+define iEnginePumpLever HASH("Engine Fuel Pump")
+define iChuteLever HASH("Chute Connection")
+define iChuteFlushLever HASH("Chute Flush")
+define iMiners HASH("Activate Miners")
+define iScanners HASH("Activate Scanners")
+define cTurboPump HASH("StructureTurboVolumePump")
+define iTurboPump HASH("Jinxy Fuel Pump")
+define cPump HASH("StructureVolumePump")
+define iEnginePump HASH("Fuel -&gt; Engine Pump")
+define cUmbPower HASH("StructurePowerUmbilicalMale")
+define iUmbPower HASH("Jinxy Power")
+define cUmbGas HASH("StructureGasUmbilicalMale")
+define iUmbGas HASH("Jinxy Fuel")
+define cUmbChute HASH("StructureChuteUmbilicalMale")
+define iUmbChute HASH("Jinxy Chute")
+define cDial HASH("StructureLogicDial")
+define iDial HASH("Fuel Mix Target Pressure")
+define cAnal HASH("StructurePipeAnalysizer")
+define iFuelStorageAnal HASH("Fuel Mix Analyzer")
+define iFuelAnal HASH("Fuel Analyzer")
+define iEngineAnal HASH("Engine Analyzer")
+define cMixer HASH("StructureGasMixer")
+define iMixer HASH("Fuel Mixer")
+define cScanner HASH("StructureRocketScanner")
+define cMiner HASH("StructureRocketMiner")
+define cStorage HASH("StructureCargoStorageSmall")
+alias isPower r15
+alias isGas r14
+alias isFuelPump r13
+alias isEnginePump r12
+alias isChute r11
+alias isChuteFlush r10
+alias fuelStorageTarget r09
+alias fuelStoragePrsr r08
+alias fuelPrsr r06
+alias enginePrsr r05
+alias isMiners r04
+alias isScanners r03
+sbn cUmbPower iUmbPower On 1
+sbn cUmbGas iUmbGas On 1
+sbn cUmbChute iUmbChute On 1
+sbn cMixer iMixer Lock 0
+start:
+yield
+jal readData
+sbn cUmbPower iUmbPower Open isPower
+sbn cUmbGas iUmbGas Open isGas
+sbn cUmbChute iUmbChute Open isChute
+jal fuelMixer
+jal fuelPump
+jal enginePump
+jal chuteFlush
+jal miners
+jal scanners
+j start
+readData:
+lbn isPower cLever iPowerLever Setting 3
+lbn isGas cLever iFuelLever Setting 3
+lbn isFuelPump cLever iFuelPumpLever Setting 3
+lbn isEnginePump cLever iEnginePumpLever Setting 3
+lbn isChute cLever iChuteLever Setting 3
+lbn isChuteFlush cLever iChuteFlushLever Setting 3
+lbn isMiners cLever iMiners Setting 3
+lbn isScanners cLever iScanners Setting 3
+lbn fuelStorageTarget cDial iDial Setting 3
+mul fuelStorageTarget fuelStorageTarget 1000
+lbn fuelStoragePrsr cAnal iFuelStorageAnal Pressure 3
+lbn fuelPrsr cAnal iFuelAnal Pressure 3
+lbn enginePrsr cAnal iEngineAnal Pressure 3
+j ra
+fuelMixer:
+blt fuelStorageTarget fuelStoragePrsr closeFuelMixer
+sbn cMixer iMixer On 1
+j ra
+closeFuelMixer:
+sbn cMixer iMixer On 0
+j ra
+fuelPump:
+beqz isFuelPump fuelPumpClose
+beqz isGas fuelPumpClose
+bgt fuelPrsr 40000 fuelPumpClose
+sbn cTurboPump iTurboPump On 1
+j ra
+fuelPumpClose:
+sbn cTurboPump iTurboPump On 0
+sbn cLever iFuelPumpLever Open 0
+j ra
+enginePump:
+beqz isEnginePump enginePumpClose
+bgt enginePrsr 42000 enginePumpClose
+sbn cPump iEnginePump On 1
+j ra
+enginePumpClose:
+sbn cPump iEnginePump On 0
+sbn cLever iEnginePumpLever Open 0
+j ra
+miners:
+beqz isMiners minersOff
+sb cMiner On 1
+sb cStorage On 1
+j ra
+minersOff:
+sb cMiner On 0
+bnez isChute ra
+sb cStorage On 0
+j ra
+scanners:
+beqz isScanners scannersOff
+sb cScanner On 1
+j ra
+scannersOff:
+sb cScanner On 0
+j ra
+chuteFlush:
+beqz isChuteFlush chuteFlushOff
+beqz isChute chuteFlushOff
+sb cStorage Open 1
+sb cStorage On 1
+j ra
+chuteFlushOff:
+sb cStorage Open 0
+sb cStorage On 0
+sbn cLever iChuteFlushLever Open 0
+j ra</Instructions>
+</InstructionData>

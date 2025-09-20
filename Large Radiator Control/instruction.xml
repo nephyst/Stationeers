@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<InstructionData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DateTime>133521730356807555</DateTime>
+  <GameVersion>0.2.4767.21868</GameVersion>
+  <Title>Large Radiator Control</Title>
+  <Description>​</Description>
+  <Author>Nephyst</Author>
+  <WorkshopFileHandle>0</WorkshopFileHandle>
+  <Instructions>define cRadiator HASH("StructureLargeExtendableRadiator")
+define cDial HASH("StructureLogicDial")
+define iDial HASH("Coolant Temperature")
+define cDaylight HASH("StructureDaylightSensor")
+define cLed HASH("StructureConsoleLED5")
+alias dAnalyzer d0
+
+alias minTemp r15
+alias maxTemp r14
+alias temp r13
+alias isSun r12
+
+sb cDaylight Mode 1
+
+start:
+sleep 5
+jal readData
+sbn cLed HASH("Horizontal") Setting temp
+sbn cLed HASH("Vertical") Setting minTemp
+blt temp minTemp heat
+bgt temp maxTemp cool
+j close
+
+heat:
+sb cRadiator Horizontal 0
+beqz isSun close # close if no sun
+sb cRadiator Open 1
+j start
+
+cool:
+sb cRadiator Horizontal 90
+sb cRadiator Open 1
+j start
+
+close:
+sb cRadiator Horizontal 45
+sb cRadiator Open 0
+j start
+
+readData:
+yield
+lb r0 cDaylight Horizontal Maximum
+lb r0 cDaylight Vertical Maximum
+slt r1 r0 90
+sgt r2 r0 35
+and isSun r1 r2
+l temp dAnalyzer Temperature
+sub temp temp 273.15 #C = K - 273.15
+lbn r0 cDial iDial Setting 3
+move minTemp r0
+sub minTemp minTemp 0.5
+max minTemp minTemp 2
+move maxTemp r0
+add maxTemp maxTemp 0.5
+
+s db Setting temp
+sbn cLed HASH("Min Temp") Setting minTemp
+sbn cLed HASH("Max Temp") Setting maxTemp
+j ra</Instructions>
+</InstructionData>

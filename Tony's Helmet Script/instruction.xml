@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<InstructionData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DateTime>133512358465982313</DateTime>
+  <GameVersion>0.2.4726.21691</GameVersion>
+  <Title>Tony's Helmet Script</Title>
+  <Description>​</Description>
+  <Author>Unknown</Author>
+  <WorkshopFileHandle>0</WorkshopFileHandle>
+  <Instructions>alias helmet d0
+alias backpack d1
+alias minPressure r0
+alias maxPressure r1
+alias minTemp r3
+alias maxTemp r4
+
+# Settings
+
+move minPressure 40
+move maxPressure 125
+move minTemp 280
+move maxTemp 310
+s db PressureSetting 50
+s db TemperatureSetting 294
+
+# End of settings
+
+alias helmetOpen r5
+alias externalPressure r6
+alias temp r7
+j init
+start:
+l helmetOpen helmet Open
+l externalPressure db PressureExternal
+l temp db TemperatureExternal
+add r11 r11 1
+slt r9 r10 r11
+beq r9 1 rEnd
+beq helmetOpen 0 isclosed
+
+isopen:
+#if open, make sure pressure and temp are ok
+#and light is off
+#check for override
+ls r9 db 4 Occupied
+ls r12 db 7 Occupied
+or r9 r9 r12
+beq r9 0 open2 #Handles toggles on override
+s helmet Lock 1 # lock if no override
+slt r9 externalPressure minPressure
+bne r9 0 closing
+slt r9 maxPressure externalPressure
+bne r9 0 closing
+slt r9 temp minTemp
+bne r9 0 closing
+slt r9 maxTemp temp
+bne r9 0 closing
+j open3
+open2:
+s helmet Lock 0 #Unlock
+open3:
+s db On 0
+s db Filtration 0
+s db AirRelease 0
+yield
+j start
+init:
+move r11 0
+rand r10
+mul r10 r10 5000
+add r10 r10 1000
+j start
+isclosed:
+ls r9 db 4 Occupied
+ls r12 db 7 Occupied
+or r9 r9 r12
+beq r9 0 next1
+s helmet Lock 1
+slt r9 externalPressure minPressure
+bne r9 0 next
+slt r9 maxPressure externalPressure
+bne r9 0 next
+slt r9 temp minTemp
+bne r9 0 next
+slt r9 maxTemp temp
+bne r9 0 next
+# safe to open if we've made it here
+j opening
+next1:
+s helmet Lock 0
+next:
+s db On 1
+s db Filtration 1
+s db AirRelease 1
+yield
+rEnd:
+ls r9 db 7 Occupied
+beq r9 1 init
+mul r14 r11 10
+s helmet Open 0
+s helmet Lock 1
+s db Filtration 0
+s db On 1
+s db AirRelease 1
+s db PressureSetting r14
+mul r14 r14 -1
+s db TemperatureSetting r14
+j start
+opening:
+s helmet Open 1
+yield
+j start
+closing:
+s helmet Open 0
+yield
+j start</Instructions>
+</InstructionData>

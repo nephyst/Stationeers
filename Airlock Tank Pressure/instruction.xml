@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<InstructionData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DateTime>133515505003671859</DateTime>
+  <GameVersion>0.2.4767.21868</GameVersion>
+  <Title>Airlock Tank Pressure</Title>
+  <Description>​</Description>
+  <Author>Nephyst</Author>
+  <WorkshopFileHandle>0</WorkshopFileHandle>
+  <Instructions>define cGasSensor HASH("StructureGasSensor")
+define iGasSensor HASH("Base Gas Sensor")
+
+define cDial HASH("StructureLogicDial")
+define iTankMin HASH("Airlock Tank Min")
+define iTankMax HASH("Airlock Tank Max")
+
+alias PipeAnalyzer d0
+alias Vent d1
+
+alias tankMinPressure r13
+alias tankMaxPressure r14
+alias pipePressure r15
+
+start:
+jal updateSettings
+s Vent On 0
+bgt pipePressure tankMaxPressure empty
+blt pipePressure tankMinPressure fill
+j start
+
+fill:
+jal updateSettings
+bgt pipePressure tankMinPressure start
+s Vent Mode 1
+s Vent On 1
+j fill
+
+empty:
+jal updateSettings
+blt pipePressure tankMaxPressure start
+s Vent Mode 0
+s Vent On 1
+j empty
+
+updateSettings:
+yield
+lbn tankMinPressure cDial iTankMin Setting 3
+lbn tankMaxPressure cDial iTankMax Setting 3
+l pipePressure PipeAnalyzer Pressure
+div pipePressure pipePressure 1000
+s db Setting pipePressure
+j ra</Instructions>
+</InstructionData>

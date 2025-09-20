@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<InstructionData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DateTime>133514196003206804</DateTime>
+  <GameVersion>0.2.4767.21868</GameVersion>
+  <Title>Tony Tracker</Title>
+  <Description>​</Description>
+  <Author>Nephyst</Author>
+  <WorkshopFileHandle>0</WorkshopFileHandle>
+  <Instructions>alias Tracker d0
+alias Klaxon d1
+alias TonyX d2
+alias TonyY d3
+alias TonyZ d4
+
+alias position r12
+alias tonyX r13
+alias tonyY r14
+alias tonyZ r15
+
+start:
+yield
+l tonyX Tracker PositionX
+floor tonyX tonyX
+s TonyX Setting tonyX
+l tonyY Tracker PositionY
+floor tonyY tonyY
+s TonyY Setting tonyY
+l tonyZ Tracker PositionZ
+floor tonyZ tonyZ
+s TonyZ Setting tonyZ
+
+blt tonyX -2 intruder
+bgt tonyX 2 intruder
+blt tonyY 0 intruder
+bgt tonyY 1 intruder
+blt tonyZ 4 intruder
+bgt tonyZ 8 intruder
+
+s Klaxon Mode 25
+j start
+intruder:
+s Klaxon Mode 19
+j start</Instructions>
+</InstructionData>
